@@ -1,0 +1,10 @@
+dist/
+__pycache__/
+*.pyc
+# gerados por build.py
+src/Addons.xcu
+src/Sidebar.xcu
+src/Factories.xcu
+src/icons/
+src/pythonpath/ia_lib/build_info.py
+notes.md

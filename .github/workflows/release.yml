@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Conferir versão da tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          test "v$(cat VERSION)" = "${GITHUB_REF_NAME}" || { echo "VERSION ($(cat VERSION)) difere da tag ${GITHUB_REF_NAME}"; exit 1; }
+
+      - name: Checar sintaxe
+        run: python -m py_compile build.py src/ia_assistente.py src/pythonpath/ia_lib/*.py
+
+      - name: Gerar .oxt
+        run: python build.py
+
+      - name: Notas da versão (CHANGELOG)
+        run: |
+          V=$(cat VERSION)
+          awk -v v="$V" '$0 ~ "^## "v {f=1; next} /^## / && f {exit} f' CHANGELOG.md > notes.md
+          cat notes.md
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IA-Assistente.oxt
+          path: dist/IA-Assistente.oxt
+
+      - name: Publicar Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/IA-Assistente.oxt \
+            --title "IA Assistente ${GITHUB_REF_NAME}" --notes-file notes.md

@@ -1,0 +1,1 @@
+Brings Claude (Anthropic), ChatGPT (OpenAI) and OpenAI-compatible local models (Ollama, LM Studio, OpenRouter) to Writer, Calc, Impress, Draw, Math and Base: chat, rewrite/fix/translate/summarize text, generate formulas and tables, analyze data, build presentations, Math formulas and SQL. Configure in AI > Settings (UI in Brazilian Portuguese).
